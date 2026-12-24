@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مراجعة الفاينل - أساسيات علم الحشرات (الجزء الثاني)</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #f4f7f5; color: #1b2a22; margin: 0; padding: 20px; line-height: 1.7; }
+    .container { max-width: 900px; margin: auto; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 6px 24px rgba(0,0,0,.07); }
+    h1 { margin-top: 0; color: #1e5631; font-size: 1.5rem; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    button { border: 1px solid #1e5631; background: #fff; color: #1e5631; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    button.active, button:hover { background: #1e5631; color: #fff; }
+    .card { border: 1px solid #dce6e0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; background: #fbfdfb; }
+    .q { font-weight: bold; margin-bottom: 8px; }
+    .tag { display: inline-block; font-size: 12px; background: #e6f2ea; color: #1e5631; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+    .ans { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #c8d8ce; color: #0f3d21; }
+    .card.show .ans { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>أسئلة وأجوبة الفاينل — أساسيات علم الحشرات (الجزء الثاني)</h1>
+    <div class="filters">
+      <button class="active" onclick="filterQ('all', this)">الكل</button>
+      <button onclick="filterQ('wings', this)">الأجنحة</button>
+      <button onclick="filterQ('digestive', this)">الجهاز الهضمي</button>
+      <button onclick="filterQ('respiratory', this)">الجهاز التنفسي</button>
+      <button onclick="filterQ('circulatory', this)">الجهاز الدوري</button>
+      <button onclick="toggleAll()">إظهار / إخفاء الكل</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    const qa = [
+      { sec: "wings", tag: "الأجنحة", q: "أين توجد الأجنحة في الحشرة الكاملة؟", a: "على الصدر الأوسط (Mesothorax) والخلفي (Metathorax)، ولا توجد أبدًا على الصدر الأمامي." },
+      { sec: "wings", tag: "الأجنحة", q: "ما الفرق بين Tegmina و Elytra و Hemelytra؟", a: "Tegmina جلدية مرنة بعروق واضحة (الصرصور/الجراد)، Elytra صلبة جدًا بلا عروق واضحة (الخنافس)، Hemelytra نصفها القاعدي سميك والنصف الخارجي غشائي (البق)." },
+      { sec: "wings", tag: "الأجنحة", q: "ما وظيفة Halteres في الذباب؟", a: "دبابيس توازن تعمل كجيروسكوب لتصحيح المسار، وهي تحور للجناح الخلفي." },
+      { sec: "digestive", tag: "الجهاز الهضمي", q: "ما نشأة مناطق القناة الهضمية؟", a: "الأمامية والخلفية أكتوديرمية ومبطنة بالكيوتيكل (تتبدل مع الانسلاخ)، بينما الوسطى أندوديرمية وغير مبطنة بالكيوتيكل." },
+      { sec: "digestive", tag: "الجهاز الهضمي", q: "أين تفتح أنابيب ملبيجي؟", a: "عند بداية القناة الخلفية عند صمام البواب (Pyloric valve)." },
+      { sec: "digestive", tag: "الجهاز الهضمي", q: "ما وظيفة الغشاء المحيط (Peritrophic membrane)؟", a: "حماية الخلايا الطلائية من الاحتكاك والميكروبات وتنظيم مرور المواد المهضومة." },
+      { sec: "respiratory", tag: "الجهاز التنفسي", q: "ما الفرق بين القصبات (Tracheae) والقصيبات (Tracheoles)؟", a: "القصبات تحتوي على حلقات Taenidia لنقل الهواء، والقصيبات دقيقة جدًا وبدون Taenidia ويتم فيها التبادل الغازي." },
+      { sec: "respiratory", tag: "الجهاز التنفسي", q: "ما نوع التنفس في يرقات الباعوض وعذاراه؟", a: "اليرقات Metapneustic (ثغر خلفي واحد عبر السيفون)، والعذارى Propneustic (ثغر صدري أمامي)." },
+      { sec: "circulatory", tag: "الجهاز الدوري", q: "ما نوع الجهاز الدوري في الحشرات وكيف يدخل الدم للقلب؟", a: "مفتوح (Open)، ويدخل الدم للقلب عبر فتحات الأوستيا (Ostia)." },
+      { sec: "circulatory", tag: "الجهاز الدوري", q: "كم عدد حجرات القلب في الصرصور الأمريكي وهل يتجلط الدم في كل الحشرات؟", a: "12 حجرة في الصرصور الأمريكي. لا يتجلط الدم في كل الأنواع (مثل يرقات نحل العسل وبقة Rhodnius)." }
+    ];
+
+    const list = document.getElementById("list");
+    function render(items) {
+      list.innerHTML = items.map((item, i) => `
+        <div class="card" data-sec="${item.sec}" onclick="this.classList.toggle('show')">
+          <div class="q"><span class="tag">${item.tag}</span> ${i + 1}. ${item.q}</div>
+          <div class="ans">${item.a}</div>
+        </div>
+      `).join("");
+    }
+    function filterQ(sec, btn) {
+      document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render(sec === "all" ? qa : qa.filter(x => x.sec === sec));
+    }
+    function toggleAll() {
+      const cards = [...document.querySelectorAll(".card")];
+      const openAll = cards.some(c => !c.classList.contains("show"));
+      cards.forEach(c => c.classList.toggle("show", openAll));
+    }
+    render(qa);
+  </script>
+</body>
+</html>
